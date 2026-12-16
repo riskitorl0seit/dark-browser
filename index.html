@@ -1,0 +1,97 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dark Browser</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #101116;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+header {
+  background: #191b24;
+  padding: 15px;
+  font-weight: bold;
+}
+nav {
+  display: flex;
+  gap: 8px;
+  padding: 12px;
+  background: #20232e;
+}
+button, input {
+  background: #303442;
+  color: white;
+  border: 0;
+  border-radius: 8px;
+  padding: 12px;
+}
+input { flex: 1; min-width: 0; }
+button { cursor: pointer; }
+iframe {
+  width: 100%;
+  height: calc(100vh - 125px);
+  border: 0;
+  background: white;
+}
+</style>
+</head>
+<body>
+<header>🌐 Dark Browser</header>
+<nav>
+<button onclick="back()">←</button>
+<button onclick="forward()">→</button>
+<button onclick="refresh()">↻</button>
+<input id="address" placeholder="Search or enter website...">
+<button onclick="go()">Go</button>
+<button onclick="home()">⌂</button>
+</nav>
+<iframe id="browser" src="about:blank"></iframe>
+<script>
+const frame = document.getElementById("browser");
+const address = document.getElementById("address");
+let historyList = [];
+let position = -1;
+
+function go() {
+  let value = address.value.trim();
+  if (!value) return;
+  let url = value.includes(".")
+    ? (value.startsWith("http") ? value : "https://" + value)
+    : "https://www.google.com/search?q=" + encodeURIComponent(value);
+  position++;
+  historyList = historyList.slice(0, position);
+  historyList.push(url);
+  frame.src = url;
+  address.value = url;
+}
+function back() {
+  if (position > 0) {
+    position--;
+    frame.src = historyList[position];
+    address.value = historyList[position];
+  }
+}
+function forward() {
+  if (position < historyList.length - 1) {
+    position++;
+    frame.src = historyList[position];
+    address.value = historyList[position];
+  }
+}
+function refresh() { frame.src = frame.src; }
+function home() {
+  address.value = "https://www.google.com";
+  go();
+}
+address.addEventListener("keydown", e => {
+  if (e.key === "Enter") go();
+});
+</script>
+</body>
+</html>
