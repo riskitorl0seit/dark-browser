@@ -5,71 +5,154 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dark Browser</title>
+
 <style>
 * { box-sizing: border-box; }
+
 body {
   margin: 0;
-  background: #101116;
+  background: #0c0d12;
   color: white;
   font-family: Arial, sans-serif;
 }
+
 header {
-  background: #191b24;
-  padding: 15px;
+  height: 55px;
+  padding: 17px 20px;
+  background: #151720;
+  font-size: 18px;
   font-weight: bold;
+  border-bottom: 1px solid #292c38;
 }
+
 nav {
   display: flex;
   gap: 8px;
   padding: 12px;
-  background: #20232e;
+  background: #191c26;
+  align-items: center;
 }
-button, input {
-  background: #303442;
+
+button {
+  background: #292d3b;
   color: white;
-  border: 0;
+  border: 1px solid #393e50;
   border-radius: 8px;
-  padding: 12px;
+  padding: 11px 14px;
+  cursor: pointer;
 }
-input { flex: 1; min-width: 0; }
-button { cursor: pointer; }
-iframe {
+
+button:hover {
+  background: #414861;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #393e50;
+  background: #10121a;
+  color: white;
+  outline: none;
+}
+
+#tabs {
+  display: flex;
+  gap: 8px;
+  padding: 9px 12px;
+  background: #11131b;
+}
+
+.tab {
+  padding: 9px 15px;
+  border-radius: 7px;
+  background: #292d3b;
+  font-size: 13px;
+}
+
+#browser {
   width: 100%;
-  height: calc(100vh - 125px);
-  border: 0;
+  height: calc(100vh - 155px);
+  border: none;
   background: white;
+}
+
+#notice {
+  padding: 8px 12px;
+  color: #aab2c5;
+  font-size: 12px;
+  background: #151720;
 }
 </style>
 </head>
+
 <body>
-<header>🌐 Dark Browser</header>
+
+<header>🌐 DARK BROWSER</header>
+
+<div id="tabs">
+  <button class="tab">New Tab</button>
+</div>
+
 <nav>
-<button onclick="back()">←</button>
-<button onclick="forward()">→</button>
-<button onclick="refresh()">↻</button>
-<input id="address" placeholder="Search or enter website...">
-<button onclick="go()">Go</button>
-<button onclick="home()">⌂</button>
+  <button onclick="back()">←</button>
+  <button onclick="forward()">→</button>
+  <button onclick="refresh()">↻</button>
+
+  <input
+    id="address"
+    placeholder="Search DuckDuckGo or enter a website..."
+    onkeydown="if(event.key==='Enter')go()"
+  >
+
+  <button onclick="go()">Search</button>
+  <button onclick="home()">⌂</button>
+  <button onclick="openExternal()">↗</button>
 </nav>
-<iframe id="browser" src="about:blank"></iframe>
+
+<div id="notice">
+  Search powered by DuckDuckGo · Some websites require opening separately.
+</div>
+
+<iframe
+  id="browser"
+  src="about:blank"
+  title="Browser window">
+</iframe>
+
 <script>
 const frame = document.getElementById("browser");
 const address = document.getElementById("address");
+
 let historyList = [];
 let position = -1;
 
 function go() {
   let value = address.value.trim();
   if (!value) return;
-  let url = value.includes(".")
-    ? (value.startsWith("http") ? value : "https://" + value)
-    : "https://www.google.com/search?q=" + encodeURIComponent(value);
+
+  // Search terms open DuckDuckGo in a new tab.
+  if (!value.includes(".") && !value.startsWith("http")) {
+    window.open(
+      "https://duckduckgo.com/?q=" + encodeURIComponent(value),
+      "_blank"
+    );
+    return;
+  }
+
+  let url = value.startsWith("http")
+    ? value
+    : "https://" + value;
+
   position++;
   historyList = historyList.slice(0, position);
   historyList.push(url);
+
   frame.src = url;
   address.value = url;
 }
+
 function back() {
   if (position > 0) {
     position--;
@@ -77,6 +160,7 @@ function back() {
     address.value = historyList[position];
   }
 }
+
 function forward() {
   if (position < historyList.length - 1) {
     position++;
@@ -84,14 +168,26 @@ function forward() {
     address.value = historyList[position];
   }
 }
-function refresh() { frame.src = frame.src; }
-function home() {
-  address.value = "https://www.google.com";
-  go();
+
+function refresh() {
+  frame.src = frame.src;
 }
-address.addEventListener("keydown", e => {
-  if (e.key === "Enter") go();
-});
+
+function home() {
+  window.open("https://duckduckgo.com/", "_blank");
+}
+
+function openExternal() {
+  if (address.value.trim()) {
+    let value = address.value.trim();
+    let url = value.startsWith("http")
+      ? value
+      : "https://" + value;
+
+    window.open(url, "_blank");
+  }
+}
 </script>
+
 </body>
 </html>
